@@ -40,8 +40,38 @@
    - **Forensic Scan Mode** audits any pasted text for Unicode anomalies without needing a password.
 
 ---
-
+🚀 Installation & Usage
+1. Kali Linux / Windows / macOS
 ## 📂 Project Structure
+# Clone the repository
+git clone [https://github.com/anshukumar-204/stealth-chat.git](https://github.com/anshukumar-204/stealth-chat.git)
+cd stealth-chat
+
+# Create a virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate   # On Windows use: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the application
+python app.py
+
+2. Android (Termux)
+# Update packages and install Python + pre-built cryptography
+pkg update && pkg upgrade -y
+pkg install git python python-cryptography -y
+
+# Clone the repository
+git clone [https://github.com/anshukumar-204/stealth-chat.git](https://github.com/anshukumar-204/stealth-chat.git)
+cd stealth-chat
+
+# Install Flask
+pip install flask
+
+# Run the application
+python app.py
+   
 
 ```text
 stealth-chat/
