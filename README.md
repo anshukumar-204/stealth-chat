@@ -31,8 +31,8 @@
    A random 16-byte salt is generated per message. Combined with your password, `PBKDF2HMAC` derives a 32-byte key to encrypt the secret message using `Fernet`.
 2. **Steganographic Encoding:**  
    The salt + ciphertext is Base64-encoded and converted into an 8-bit binary stream:
-   - Binary `0` $\rightarrow$ `\u200b` (Zero-Width Space)
-   - Binary `1` $\rightarrow$ `\u200c` (Zero-Width Non-Joiner)
+   - Binary `0` -> `\u200b` (Zero-Width Space)
+   - Binary `1` -> `\u200c` (Zero-Width Non-Joiner)
 3. **Cover Text Injection:**  
    The invisible string is injected right after the first character of the visible cover message (e.g., `"Hey, how are you doing?"`).
 4. **Extraction & Forensic Analysis:**  
@@ -40,10 +40,18 @@
    - **Forensic Scan Mode** audits any pasted text for Unicode anomalies without needing a password.
 
 ---
-🚀 Installation & Usage
-1. Kali Linux / Windows / macOS
+
 ## 📂 Project Structure
-# Clone the repository
+
+```text
+stealth-chat/
+├── app.py              # Flask backend, PBKDF2-Fernet crypto, stego & forensic logic
+├── requirements.txt    # Python dependencies
+├── LICENSE             # MIT License
+├── README.md           # Project documentation
+└── templates/
+    └── index.html      # Responsive 3-tab web interface (Hide, Reveal, Forensic Scan)
+    # Clone the repository
 git clone [https://github.com/anshukumar-204/stealth-chat.git](https://github.com/anshukumar-204/stealth-chat.git)
 cd stealth-chat
 
@@ -57,7 +65,6 @@ pip install -r requirements.txt
 # Run the application
 python app.py
 
-2. Android (Termux)
 # Update packages and install Python + pre-built cryptography
 pkg update && pkg upgrade -y
 pkg install git python python-cryptography -y
@@ -71,13 +78,3 @@ pip install flask
 
 # Run the application
 python app.py
-   
-
-```text
-stealth-chat/
-├── app.py              # Flask backend, PBKDF2-Fernet crypto, stego & forensic logic
-├── requirements.txt    # Python dependencies
-├── LICENSE             # MIT License
-├── README.md           # Project documentation
-└── templates/
-    └── index.html      # Responsive 3-tab web interface (Hide, Reveal, Forensic Scan)
