@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StealthChat — Encrypted Text Steganography & Forensics</title>
+    <style>
+      :root {
+        --bg-main: #eeeeee;
+        --bg-surface: #f2f2f3;
+        --card-bg: #ffffff;
+        --primary: #217eaa;
+        --primary-hover: #196488;
+        --secondary: #7d9cb7;
+        --border: #8ca4ac;
+        --text-dark: #0f172a;
+        --text-muted: #475569;
+        --danger: #dc2626;
+        --success: #059669;
+        --warning: #d97706;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, var(--bg-main) 0%, #dce6ec 100%);
+        color: var(--text-dark);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 14px;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 560px;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: 0 12px 32px rgba(33, 126, 170, 0.14);
+        border: 1px solid rgba(140, 164, 172, 0.4);
+        overflow: hidden;
+      }
+
+      /* Header */
+      .header {
+        background: linear-gradient(135deg, var(--primary) 0%, #16597a 100%);
+        color: #ffffff;
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+
+      .brand p {
+        font-size: 0.78rem;
+        opacity: 0.88;
+        margin-top: 2px;
+      }
+
+      .badge {
+        background: rgba(255, 255, 255, 0.18);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+
+      /* Navigation Tabs */
+      .nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: var(--bg-surface);
+        padding: 6px;
+        gap: 6px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .tab-btn {
+        border: none;
+        background: transparent;
+        padding: 10px 8px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--primary);
+        background: rgba(33, 126, 170, 0.08);
+      }
+
+      .tab-btn.active {
+        background: var(--card-bg);
+        color: var(--primary);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      /* Form Sections */
+      .content-area {
+        padding: 24px;
+      }
+
+      .tab-panel {
+        display: none;
+        animation: fadeIn 0.25s ease;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 6px;
+      }
+
+      label span.hint {
+        font-weight: 400;
+        color: var(--text-muted);
+        font-size: 0.76rem;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 0.94rem;
+        color: var(--text-dark);
+        background: var(--bg-surface);
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+        outline: none;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--primary);
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(33, 126, 170, 0.12);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+
+      .pass-wrapper {
+        position: relative;
+      }
+
+      .toggle-pass {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--secondary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 13px;
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.96rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+        margin-top: 4px;
+      }
+
+      .submit-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .submit-btn:active {
+        transform: scale(0.99);
+      }
+
+      /* Alerts & Results */
+      .alert-error {
+        background: #fef2f2;
+        border-left: 4px solid var(--danger);
+        color: var(--danger);
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        margin-bottom: 18px;
+        font-weight: 500;
+      }
+
+      .result-card {
+        margin-top: 20px;
+        background: #f0f7fa;
+        border: 1.5px dashed var(--primary);
+        border-radius: 12px;
+        padding: 16px;
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .result-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .copy-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .copy-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .result-box {
+        background: #ffffff;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.95rem;
+        word-break: break-word;
+        white-space: pre-wrap;
+        color: var(--text-dark);
+      }
+
+      .copy-note {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 8px;
+      }
+
+      /* Forensic Scan Report */
+      .scan-card {
+        margin-top: 20px;
+        border-radius: 12px;
+        padding: 16px;
+        border: 1px solid #cbd5e1;
+        background: var(--bg-surface);
+      }
+
+      .scan-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 12px;
+      }
+
+      .status-suspicious {
+        color: var(--warning);
+      }
+      .status-clean {
+        color: var(--success);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .stat-item {
+        background: #ffffff;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .stat-label {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      .stat-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-top: 2px;
+      }
+
+      .footer {
+        margin-top: 16px;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Header -->
+      <div class="header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1>StealthChat</h1>
+            <p>PBKDF2 + Fernet Zero-Width Steganography</p>
+          </div>
+        </div>
+        <span class="badge">AES-128</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="nav-tabs">
+        <button
+          type="button"
+          class="tab-btn {% if mode == 'encrypt' %}active{% endif %}"
+          onclick="switchTab('encrypt', this)"
+        >
+          Hide Message
+        </button>
+        <button
+          type="button"
+          class="tab-btn {% if mode == 'decrypt' %}active{% endif %}"
+          onclick="switchTab('decrypt', this)"
+        >
+          Reveal Message
+        </button>
+        <button
+          type="button"
+          class="tab-btn {% if mode == 'scan' %}active{% endif %}"
+          onclick="switchTab('scan', this)"
+        >
+          Forensic Scan
+        </button>
+      </div>
+
+      <!-- Main Body -->
+      <div class="content-area">
+        {% if error %}
+        <div class="alert-error">{{ error }}</div>
+        {% endif %}
+
+        <!-- 1. ENCRYPT PANEL -->
+        <div
+          id="panel-encrypt"
+          class="tab-panel {% if mode == 'encrypt' %}active{% endif %}"
+        >
+          <form method="POST">
+            <input type="hidden" name="mode" value="encrypt" />
+
+            <div class="form-group">
+              <label
+                >Cover Text
+                <span class="hint">Visible message shown in chat</span></label
+              >
+              <input
+                type="text"
+                name="cover_msg"
+                value="Hey, how are you doing?"
+                placeholder="e.g., Hey, how are you doing?"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label
+                >Secret Message
+                <span class="hint">Hidden encrypted payload</span></label
+              >
+              <textarea
+                name="secret_msg"
+                placeholder="Enter your confidential message here..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label
+                >Encryption Password
+                <span class="hint">100k PBKDF2 iterations</span></label
+              >
+              <div class="pass-wrapper">
+                <input
+                  type="password"
+                  id="enc-pass"
+                  name="password"
+                  placeholder="Enter a strong password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  onclick="togglePass('enc-pass', this)"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+              Encrypt & Hide Inside Text
+            </button>
+          </form>
+
+          {% if result and mode == 'encrypt' %}
+          <div class="result-card">
+            <div class="result-header">
+              <span class="result-title">Stego Message Ready</span>
+              <button
+                type="button"
+                class="copy-btn"
+                onclick="copyPayload('stego-output', this)"
+              >
+                Copy Text
+              </button>
+            </div>
+            <div id="stego-output" class="result-box">{{ result }}</div>
+            <p class="copy-note">
+              Tip: Click Copy Text and paste directly into WhatsApp, Telegram,
+              or SMS without editing.
+            </p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- 2. DECRYPT PANEL -->
+        <div
+          id="panel-decrypt"
+          class="tab-panel {% if mode == 'decrypt' %}active{% endif %}"
+        >
+          <form method="POST">
+            <input type="hidden" name="mode" value="decrypt" />
+
+            <div class="form-group">
+              <label
+                >Received Message
+                <span class="hint"
+                  >Paste the copied message from chat</span
+                ></label
+              >
+              <textarea
+                name="whatsapp_msg"
+                placeholder="Paste the received message here..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Decryption Password</label>
+              <div class="pass-wrapper">
+                <input
+                  type="password"
+                  id="dec-pass"
+                  name="password"
+                  placeholder="Enter the shared password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  onclick="togglePass('dec-pass', this)"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+              Extract & Decrypt Message
+            </button>
+          </form>
+
+          {% if result and mode == 'decrypt' %}
+          <div class="result-card">
+            <div class="result-header">
+              <span class="result-title">Decrypted Secret</span>
+              <button
+                type="button"
+                class="copy-btn"
+                onclick="copyPayload('decrypted-output', this)"
+              >
+                Copy
+              </button>
+            </div>
+            <div id="decrypted-output" class="result-box">{{ result }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- 3. FORENSIC SCAN PANEL -->
+        <div
+          id="panel-scan"
+          class="tab-panel {% if mode == 'scan' %}active{% endif %}"
+        >
+          <form method="POST">
+            <input type="hidden" name="mode" value="scan" />
+
+            <div class="form-group">
+              <label
+                >Suspect Message
+                <span class="hint"
+                  >Inspect for hidden Unicode characters</span
+                ></label
+              >
+              <textarea
+                name="suspect_msg"
+                placeholder="Paste any suspicious text to run a forensic check..."
+                required
+              ></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+              Run Zero-Width Forensic Scan
+            </button>
+          </form>
+
+          {% if scan_report and mode == 'scan' %}
+          <div class="scan-card">
+            {% if scan_report.is_suspicious %}
+            <div class="scan-status status-suspicious">
+              <span>⚠️ Hidden Zero-Width Payload Detected!</span>
+            </div>
+            {% else %}
+            <div class="scan-status status-clean">
+              <span>✓ Clean Text — No Hidden Characters Found</span>
+            </div>
+            {% endif %}
+
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-label">Invisible Characters</div>
+                <div class="stat-value">{{ scan_report.hidden_count }}</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Estimated Payload</div>
+                <div class="stat-value">
+                  {{ scan_report.estimated_payload_bytes }} Bytes
+                </div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Visible Length</div>
+                <div class="stat-value">
+                  {{ scan_report.visible_length }} chars
+                </div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Total Length</div>
+                <div class="stat-value">
+                  {{ scan_report.total_length }} chars
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Local Offline Cryptographic & Steganography Utility
+    </div>
+
+    <script>
+      function switchTab(mode, btn) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + mode).classList.add("active");
+      }
+
+      function togglePass(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+          input.type = "text";
+          btn.textContent = "Hide";
+        } else {
+          input.type = "password";
+          btn.textContent = "Show";
+        }
+      }
+
+      function copyPayload(elementId, btn) {
+        const text = document.getElementById(elementId).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = orig), 2000);
+        });
+      }
+    </script>
+  </body>
+</html>
