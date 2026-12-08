@@ -15,6 +15,16 @@
 
 ---
 
+## 🌐 Live Demo
+
+🚀 **Try StealthChat Online:**
+
+🔗 **[https://stealth-chat-sy5s.onrender.com](https://stealth-chat-sy5s.onrender.com)**
+
+Explore the application and experience encrypted zero-width text steganography with built-in forensic scanning directly in your browser.
+
+---
+
 ## ✨ Key Features
 
 - **Strong password-based encryption:** Uses `PBKDF2HMAC` (SHA-256, 100,000 iterations, random 16-byte salt) to derive a key from your password, then encrypts with `Fernet` (AES-128-CBC + HMAC-SHA256).
