@@ -12,7 +12,7 @@ ZERO_WIDTH_MAP = {'0': '\u200b', '1': '\u200c'}
 REVERSE_MAP = {'\u200b': '0', '\u200c': '1'}
 
 def derive_key(password: str, salt: bytes) -> bytes:
-    """Password aur salt se 32-byte encryption key generate karta hai."""
+    """Generate a 32-byte encryption key from the password and salt."""
     kdf = PBKDF2HMAC(
         algorithm=hashes.SHA256(),
         length=32,
@@ -22,7 +22,7 @@ def derive_key(password: str, salt: bytes) -> bytes:
     return base64.urlsafe_b64encode(kdf.derive(password.encode()))
 
 def hide_in_cover_text(cover_text: str, secret_payload: str) -> str:
-    """Encrypted payload ko binary mein badal kar invisible characters mein chhupata hai."""
+    """Convert the encrypted payload to binary and hide it in invisible characters."""
     binary = ''.join(format(ord(char), '08b') for char in secret_payload)
     invisible_str = ''.join(ZERO_WIDTH_MAP[bit] for bit in binary)
     if len(cover_text) > 1:
@@ -30,7 +30,7 @@ def hide_in_cover_text(cover_text: str, secret_payload: str) -> str:
     return cover_text + invisible_str
 
 def extract_from_cover_text(stego_text: str) -> str:
-    """WhatsApp message se invisible characters nikal kar wapas payload banata hai."""
+    """Extract invisible characters from a WhatsApp message and reconstruct the payload."""
     bits = ''.join(REVERSE_MAP[ch] for ch in stego_text if ch in REVERSE_MAP)
     if not bits:
         return ""
@@ -40,7 +40,7 @@ def extract_from_cover_text(stego_text: str) -> str:
     return ''.join(chars)
 
 def scan_message(text: str) -> dict:
-    """Message ko scan karke check karta hai ki usme hidden characters hain ya nahi."""
+    """Scan a message for hidden characters."""
     zero_width_chars = {'\u200b', '\u200c', '\u200d', '\ufeff'}
     hidden_count = sum(1 for ch in text if ch in zero_width_chars)
     total_length = len(text)
@@ -67,10 +67,10 @@ def index():
 
         if mode == 'encrypt':
             secret_msg = request.form.get('secret_msg', '').strip()
-            cover_msg = request.form.get('cover_msg', 'Hey, kaise ho?').strip()
+            cover_msg = request.form.get('cover_msg', 'Hey, how are you?').strip()
 
             if not secret_msg or not password:
-                error = "Secret message aur password dono zaroori hain."
+                error = "Both a secret message and a password are required."
             else:
                 salt = os.urandom(16)
                 key = derive_key(password, salt)
@@ -83,12 +83,12 @@ def index():
         elif mode == 'decrypt':
             whatsapp_msg = request.form.get('whatsapp_msg', '')
             if not whatsapp_msg or not password:
-                error = "WhatsApp message paste karein aur password dalein."
+                error = "Paste a WhatsApp message and enter the password."
             else:
                 try:
                     extracted_b64 = extract_from_cover_text(whatsapp_msg)
                     if not extracted_b64:
-                        raise ValueError("Is text mein koi hidden message nahi mila.")
+                        raise ValueError("No hidden message was found in this text.")
                     
                     raw_data = base64.urlsafe_b64decode(extracted_b64.encode())
                     salt, encrypted_bytes = raw_data[:16], raw_data[16:]
@@ -97,14 +97,14 @@ def index():
                     f = Fernet(key)
                     result = f.decrypt(encrypted_bytes).decode()
                 except InvalidToken:
-                    error = "Galat password! Message decrypt nahi ho saka."
+                    error = "Incorrect password! The message could not be decrypted."
                 except Exception as e:
-                    error = f"Decryption fail: {str(e)}"
+                    error = f"Decryption failed: {str(e)}"
 
         elif mode == 'scan':
             suspect_msg = request.form.get('suspect_msg', '')
             if not suspect_msg:
-                error = "Scan karne ke liye koi message paste karein."
+                error = "Paste a message to scan."
             else:
                 scan_report = scan_message(suspect_msg)
 
